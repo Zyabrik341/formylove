@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>1 Рік Нашого Всесвіту ❤️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            overflow: hidden;
+            background: #050208 !important;
+            background-color: #050208 !important;
+            font-family: 'Montserrat', sans-serif;
+            color: #fff;
+            touch-action: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background: #050208 !important;
+        }
+
+        /* Початковий екран із міні-квестом */
+        #intro-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            background: radial-gradient(circle at center, rgba(62, 14, 48, 0.9) 0%, rgba(5, 2, 8, 0.99) 100%);
+            backdrop-filter: blur(14px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #intro-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .intro-card {
+            background: rgba(28, 12, 26, 0.9);
+            border: 1px solid rgba(255, 130, 185, 0.38);
+            border-radius: 30px;
+            padding: 36px 26px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 60px rgba(255, 42, 133, 0.32), inset 0 0 25px rgba(255, 133, 179, 0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .intro-card.shake {
+            animation: cardShake 0.45s ease;
+            border-color: rgba(255, 80, 110, 0.8);
+        }
+
+        @keyframes cardShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .intro-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, rgba(255, 42, 133, 0.25), rgba(168, 85, 247, 0.25));
+            border: 1px solid rgba(255, 158, 196, 0.45);
+            color: #ffb3d1;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .error-banner {
+            display: none;
+            background: rgba(255, 42, 95, 0.22);
+            border: 1px solid rgba(255, 100, 140, 0.55);
+            color: #ffb8cc;
+            padding: 11px 14px;
+            border-radius: 16px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            line-height: 1.4;
+        }
+
+        .error-banner.visible {
+            display: block;
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .intro-card h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.95rem;
+            line-height: 1.25;
+            margin-bottom: 14px;
+            background: linear-gradient(135deg, #fff 15%, #ff9ec4 60%, #ffd27d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .intro-card p {
+            font-size: 0.92rem;
+            line-height: 1.55;
+            color: #e6c6d6;
+            margin-bottom: 26px;
+        }
+
+        .btn-glow {
+            background: linear-gradient(135deg, #ff2a85, #ff6b9e, #f59e0b);
+            background-size: 200% 200%;
+            animation: gradientMove 4s ease infinite;
+            color: white;
+            border: none;
+            padding: 15px 38px;
+            font-size: 0.96rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 28px rgba(255, 42, 133, 0.55);
+            transition: transform 0.2s ease;
+        }
+
+        .btn-glow:active {
+            transform: scale(0.95);
+        }
+
+        /* Варіанти відповідей у тесті */
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .quiz-opt-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 130, 185, 0.35);
+            color: #ffe6f0;
+            padding: 13px 16px;
+            border-radius: 16px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-opt-btn:hover {
+            background: rgba(255, 42, 133, 0.22);
+            border-color: rgba(255, 130, 185, 0.7);
+        }
+
+        .quiz-opt-btn:active {
+            transform: scale(0.97);
+            background: rgba(255, 42, 133, 0.35);
+        }
+
+        .step-block {
+            display: none;
+        }
+
+        .step-block.active {
+            display: block;
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Нижня панель із фішками */
+        #hud-bar {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 94%;
+            max-width: 420px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease 0.4s;
+        }
+
+        #hud-bar.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .hud-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .hud-btn {
+            background: rgba(30, 12, 28, 0.85);
+            backdrop-filter: blur(10px);
+            color: #ffd6e7;
+            border: 1px solid rgba(255, 120, 180, 0.4);
+            padding: 9px 16px;
+            border-radius: 50px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(255, 42, 133, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .hud-btn:active {
+            transform: scale(0.94);
+            background: rgba(255, 42, 133, 0.35);
+        }
+
+        .hud-hint {
+            font-size: 0.74rem;
+            color: rgba(255, 205, 226, 0.75);
+            text-align: center;
+        }
+
+        /* Модальне вікно спогаду */
+        #photo-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            background: rgba(5, 2, 8, 0.88);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        #photo-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            background: linear-gradient(160deg, rgba(44, 14, 36, 0.96), rgba(18, 6, 16, 0.98));
+            border: 1px solid rgba(255, 115, 185, 0.48);
+            border-radius: 28px;
+            padding: 22px;
+            max-width: 375px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            text-align: center;
+            box-shadow: 0 18px 60px rgba(255, 42, 133, 0.42);
+            transform: scale(0.9);
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #photo-modal.active .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-card.is-video {
+            border-color: rgba(255, 205, 105, 0.7);
+            box-shadow: 0 18px 60px rgba(255, 175, 65, 0.38);
+        }
+
+        .modal-media-wrap {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            border: 2px solid rgba(255, 133, 179, 0.38);
+            background: #0d040a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-card.is-video .modal-media-wrap {
+            aspect-ratio: 9 / 14;
+            max-height: 52vh;
+            border-color: rgba(255, 205, 112, 0.6);
+        }
+
+        .modal-media-wrap img,
+        .modal-media-wrap video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.45rem;
+            color: #ff9ec4;
+            margin-bottom: 10px;
+        }
+
+        .modal-card.is-video h2 {
+            color: #ffd27d;
+        }
+
+        .modal-card p {
+            font-size: 0.92rem;
+            line-height: 1.55;
+            color: #f6e8ef;
+            margin-bottom: 20px;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border: 1px solid rgba(255, 133, 179, 0.45);
+            padding: 11px 28px;
+            border-radius: 50px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .btn-back:active {
+            background: rgba(255, 42, 133, 0.35);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Початковий екран із міні-тестом -->
+<div id="intro-screen">
+    <div class="intro-card" id="intro-card">
+        <div class="error-banner" id="error-banner">Люба моя, як ти так? Попробуй ще раз 🥺❤️</div>
+
+        <!-- Крок 0: Вітання -->
+        <div class="step-block active" id="step-0">
+            <div class="intro-badge">365 днів кохання ✨</div>
+            <h1>Наш власний Всесвіт</h1>
+            <p>Я створив цей космос для тебе. Але щоб увійти в нього, спершу пройди маленьку перевірку пам'яті ❤️</p>
+            <button class="btn-glow" id="next-to-q1">Далі →</button>
+        </div>
+
+        <!-- Крок 1: Перше питання -->
+        <div class="step-block" id="step-1">
+            <div class="intro-badge">Питання 1 з 2 💫</div>
+            <h1>Коли ми почали зустрічатись?</h1>
+            <div class="quiz-options">
+                <button class="quiz-opt-btn" data-q="1" data-correct="false">14 листопада</button>
+                <button class="quiz-opt-btn" data-q="1" data-correct="true">2 листопада</button>
+                <button class="quiz-opt-btn" data-q="1" data-correct="false">24 листопада</button>
+                <button class="quiz-opt-btn" data-q="1" data-correct="false">7 листопада</button>
+            </div>
+        </div>
+
+        <!-- Крок 2: Друге питання -->
+        <div class="step-block" id="step-2">
+            <div class="intro-badge">Питання 2 з 2 💖</div>
+            <h1>Де ми почали зустрічатись?</h1>
+            <div class="quiz-options">
+                <button class="quiz-opt-btn" data-q="2" data-correct="false">У парку ім. Чекмана</button>
+                <button class="quiz-opt-btn" data-q="2" data-correct="false">На Проскурівській біля кінотеатру</button>
+                <button class="quiz-opt-btn" data-q="2" data-correct="true">На набережній в Хмельницькому</button>
+                <button class="quiz-opt-btn" data-q="2" data-correct="false">У дендропарку «Поділля»</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Нижня панель керування -->
+<div id="hud-bar">
+    <div class="hud-buttons">
+        <button class="hud-btn" id="morph-btn">✨ Змінити фігуру: Серце ❤️</button>
+        <button class="hud-btn" id="random-btn">🎲 Випадковий спогад</button>
+    </div>
+    <div class="hud-hint">Крути пальцем • Натискай на фото чи відео</div>
+</div>
+
+<!-- 3D Сцена -->
+<div id="canvas-container"></div>
+
+<!-- Картка спогаду -->
+<div id="photo-modal">
+    <div class="modal-card" id="modal-card">
+        <div class="modal-media-wrap">
+            <img id="modal-img" src="" alt="Наше фото" style="display: none;">
+            <video id="modal-video" src="" controls playsinline loop style="display: none;"></video>
+        </div>
+        <h2 id="modal-title">Заголовок</h2>
+        <p id="modal-desc">Опис спогаду</p>
+        <button class="btn-back" id="close-modal">Повернутися в космос ❤️</button>
+    </div>
+</div>
+
+<script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+</script>
+
+<script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // ==========================================
+    // ЛОГІКА МІНІ-ТЕСТУ НА ВХОДІ
+    // ==========================================
+    const introCard = document.getElementById('intro-card');
+    const errorBanner = document.getElementById('error-banner');
+    const step0 = document.getElementById('step-0');
+    const step1 = document.getElementById('step-1');
+    const step2 = document.getElementById('step-2');
+
+    function showStep(stepElement) {
+        [step0, step1, step2].forEach(el => el.classList.remove('active'));
+        stepElement.classList.add('active');
+    }
+
+    document.getElementById('next-to-q1').addEventListener('click', () => {
+        errorBanner.classList.remove('visible');
+        showStep(step1);
+    });
+
+    document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const questionNum = btn.dataset.q;
+            const isCorrect = btn.dataset.correct === 'true';
+
+            if (!isCorrect) {
+                // Повернення на самий початок з милим попередженням
+                errorBanner.classList.add('visible');
+                introCard.classList.remove('shake');
+                void introCard.offsetWidth; // перезапуск анімації
+                introCard.classList.add('shake');
+                showStep(step0);
+                return;
+            }
+
+            if (questionNum === '1') {
+                showStep(step2);
+            } else if (questionNum === '2') {
+                // Обидва питання вірні — відкриваємо космос!
+                document.getElementById('intro-screen').classList.add('hidden');
+                document.getElementById('hud-bar').classList.add('visible');
+            }
+        });
+    });
+
+    // ==========================================
+    // НАЛАШТУВАННЯ (ФОТО, ВІДЕО, СТІКЕРИ, ФРАЗИ)
+    // ==========================================
+    const CONFIG = {
+        memories: [
+            {
+                type: 'image',
+                src: 'image1.jpg',
+                title: 'Моє улюблене кошеня 🐾',
+                description: 'Обожнюю наші вечірні дурощі та те, як ти смішно підморгуєш. Навіть у найтемніший вечір поруч із тобою світло й затишно.'
+            },
+            {
+                type: 'image',
+                src: 'image2.jpg',
+                title: 'Захід сонця і ти 🌅',
+                description: 'Найкрасивіший вечір біля води, де весь світ завмер, а існували тільки ми двоє. Хочу зустріти з тобою ще тисячу таких заходів сонця.'
+            },
+            {
+                type: 'image',
+                src: 'image3.jpg',
+                title: 'Мій найсолодший спокій 🧸',
+                description: 'Коли твоє плече — найкраща подушка у світі. Поруч із тобою я почуваюся абсолютно щасливим і на своєму місці.'
+            },
+            {
+                type: 'image',
+                src: 'image4.jpg',
+                title: 'Моя найгарніша квіточка 💐',
+                description: 'Жоден букет у світі не зрівняється з твоєю красою. Люблю цілувати тебе й бачити, як світяться твої очі.'
+            },
+            {
+                type: 'image',
+                src: 'image5.jpg',
+                title: 'Хепі нью єар🎄😜',
+                description: 'Навіть у найлютіший холод нам поруч одне з одним завжди тепло, зігріваєм себе нашим коханням.'
+            },
+            {
+                type: 'image',
+                src: 'image6.jpg',
+                title: 'Домашня милота 🐷💕',
+                description: 'Ти сама як ця плюшева іграшка, така мила любіма моя, обожнюю твою чарівну умішку!'
+            },
+            {
+                type: 'image',
+                src: 'image7.jpg',
+                title: 'Тільки тримай мене за руку 🤝✨',
+                description: 'Дві половинки одного цілого. Нехай наші руки завжди будуть так само міцно переплетені, куди б нас не завели дороги.'
+            },
+            {
+                type: 'video',
+                src: 'video1.mp4',
+                title: 'Наш перший рік разом 🎂✨',
+                description: 'Пам’ятаєш цю свічку «1»? Загадуючи бажання, я думав тільки про одне — щоб таких років у нас попереду була ціла вічність. Ти — найкраще, що сталося зі мною за цей рік, моє маленьке диво. Кохаю тебе безмежно, кицю! 💖🥺'
+            }
+        ],
+
+        floatingPhrases: [
+            'З РІЧНИЦЕЮ, КИЦЮ ❤️',
+            '1 РІК ЩАСТЯ ✨',
+            'ТИ — МІЙ ВСЕСВІТ 🪐',
+            'КОХАЮ БЕЗМЕЖНО 💖',
+            'МОЄ СОНЕЧКО ☀️',
+            'НАЗАВЖДИ РАЗОМ ∞',
+            'ТИ — МОЯ МАГІЯ 🪄',
+            'НАЙКРАЩА У СВІТІ 👑',
+            'МОЄ СЕРДЕНЬКО 💓',
+            'ОБОЖНЮЮ ТЕБЕ 🥺'
+        ],
+
+        stickers: [
+            '🐱', '💖', '🧸', '✨', '🌹', '🎂',
+            '🥰', '💫', '🦋', '🍓', '💌', '🫶',
+            '🐾', '🎀', '🌙', '💞'
+        ]
+    };
+
+    // ==========================================
+    // ІНІЦІАЛІЗАЦІЯ 3D СЦЕНИ (ТЕМНИЙ КОСМОС)
+    // ==========================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050208);
+    scene.fog = new THREE.FogExp2(0x050208, 0.011);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 14, 27);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setClearColor(0x050208, 1);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.maxDistance = 48;
+    controls.minDistance = 8;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.7;
+
+    // ==========================================
+    // 1. ГАЛАКТИКА + ЗОРЯНИЙ ПИЛ
+    // ==========================================
+    const galaxyGeometry = new THREE.BufferGeometry();
+    const particlesCount = 11000;
+    const positions = new Float32Array(particlesCount * 3);
+    const colors = new Float32Array(particlesCount * 3);
+
+    const colorCore = new THREE.Color('#ffd27d');
+    const colorPink = new THREE.Color('#ff2a85');
+    const colorPurple = new THREE.Color('#7c3aed');
+
+    for (let i = 0; i < particlesCount; i++) {
+        const i3 = i * 3;
+        const radius = Math.random() * 25 + 1.2;
+        const spinAngle = radius * 0.42;
+        const branchAngle = ((i % 5) / 5) * Math.PI * 2;
+
+        const randomX = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 2.1;
+        const randomY = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 0.9;
+        const randomZ = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 2.1;
+
+        positions[i3] = Math.cos(branchAngle + spinAngle) * radius + randomX;
+        positions[i3 + 1] = randomY;
+        positions[i3 + 2] = Math.sin(branchAngle + spinAngle) * radius + randomZ;
+
+        const ratio = radius / 25;
+        const mixedColor = ratio < 0.3
+            ? colorCore.clone().lerp(colorPink, ratio / 0.3)
+            : colorPink.clone().lerp(colorPurple, (ratio - 0.3) / 0.7);
+
+        colors[i3] = mixedColor.r;
+        colors[i3 + 1] = mixedColor.g;
+        colors[i3 + 2] = mixedColor.b;
+    }
+
+    galaxyGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    galaxyGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    const galaxyMaterial = new THREE.PointsMaterial({
+        size: 0.14,
+        sizeAttenuation: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexColors: true
+    });
+
+    const galaxy = new THREE.Points(galaxyGeometry, galaxyMaterial);
+    scene.add(galaxy);
+
+    // Далекі зірки
+    const starsGeo = new THREE.BufferGeometry();
+    const starsCount = 1500;
+    const starsPos = new Float32Array(starsCount * 3);
+    for (let i = 0; i < starsCount * 3; i++) {
+        starsPos[i] = (Math.random() - 0.5) * 140;
+    }
+    starsGeo.setAttribute('position', new THREE.BufferAttribute(starsPos, 3));
+    const starsMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.18, transparent: true, opacity: 0.65 });
+    scene.add(new THREE.Points(starsGeo, starsMat));
+
+    // ==========================================
+    // 2. МОРФІНГ ЦЕНТРАЛЬНОЇ ФІГУРИ
+    // ==========================================
+    const morphCount = 3200;
+    const morphGeo = new THREE.BufferGeometry();
+    const currentPos = new Float32Array(morphCount * 3);
+
+    const shapes = [
+        { name: 'Серце ❤️', color: new THREE.Color('#ff4d94'), data: new Float32Array(morphCount * 3) },
+        { name: 'Кільце 💍', color: new THREE.Color('#ffd27d'), data: new Float32Array(morphCount * 3) },
+        { name: 'Вічність ∞', color: new THREE.Color('#c084fc'), data: new Float32Array(morphCount * 3) },
+        { name: 'Місяць 🌙', color: new THREE.Color('#7dd3fc'), data: new Float32Array(morphCount * 3) }
+    ];
+
+    for (let i = 0; i < morphCount; i++) {
+        const t = Math.random() * Math.PI * 2;
+        const spread = (Math.random() - 0.5) * 0.7;
+
+        // 0: Серце
+        const hs = 0.23 * (0.85 + Math.random() * 0.25);
+        shapes[0].data[i * 3] = (16 * Math.pow(Math.sin(t), 3)) * hs;
+        shapes[0].data[i * 3 + 1] = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * hs + 5.8;
+        shapes[0].data[i * 3 + 2] = spread * 1.4;
+
+        // 1: Кільце з діамантом
+        if (i < morphCount * 0.78) {
+            const r = 3.2 + (Math.random() - 0.5) * 0.45;
+            shapes[1].data[i * 3] = Math.cos(t) * r;
+            shapes[1].data[i * 3 + 1] = Math.sin(t) * r + 5.5;
+            shapes[1].data[i * 3 + 2] = spread * 0.8;
+        } else {
+            const dx = (Math.random() - 0.5) * 1.6;
+            const dy = Math.random() * 1.4;
+            const widthAtY = (1 - Math.abs(dy - 0.6) / 0.8) * 1.1;
+            shapes[1].data[i * 3] = dx * widthAtY;
+            shapes[1].data[i * 3 + 1] = 8.9 + dy;
+            shapes[1].data[i * 3 + 2] = (Math.random() - 0.5) * 1.1 * widthAtY;
+        }
+
+        // 2: Вічність
+        const denom = 1 + Math.pow(Math.sin(t), 2);
+        const scaleInf = 5.2;
+        shapes[2].data[i * 3] = (scaleInf * Math.cos(t)) / denom + spread * 0.5;
+        shapes[2].data[i * 3 + 1] = (scaleInf * Math.sin(t) * Math.cos(t)) / denom + 5.8 + spread * 0.5;
+        shapes[2].data[i * 3 + 2] = Math.sin(t * 2) * 0.8 + spread;
+
+        // 3: Місяць
+        const moonAngle = (Math.random() - 0.5) * Math.PI * 1.45;
+        const thickness = Math.cos(moonAngle * 0.65) * 1.3 * Math.random();
+        const rMoon = 3.6 - thickness;
+        shapes[3].data[i * 3] = Math.cos(moonAngle) * rMoon - 0.8;
+        shapes[3].data[i * 3 + 1] = Math.sin(moonAngle) * rMoon + 5.8;
+        shapes[3].data[i * 3 + 2] = spread * 0.7;
+    }
+
+    currentPos.set(shapes[0].data);
+    morphGeo.setAttribute('position', new THREE.BufferAttribute(currentPos, 3));
+
+    const morphMat = new THREE.PointsMaterial({
+        color: shapes[0].color,
+        size: 0.17,
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending
+    });
+
+    const morphFigure = new THREE.Points(morphGeo, morphMat);
+    scene.add(morphFigure);
+
+    let currentShapeIndex = 0;
+    const morphBtn = document.getElementById('morph-btn');
+    morphBtn.addEventListener('click', () => {
+        currentShapeIndex = (currentShapeIndex + 1) % shapes.length;
+        morphBtn.textContent = `✨ Змінити фігуру: ${shapes[currentShapeIndex].name}`;
+    });
+
+    // ==========================================
+    // 3. ПАДАЮЧІ ЗІРКИ
+    // ==========================================
+    const shootingStars = [];
+    function spawnShootingStar() {
+        const geo = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(0, 0, 0),
+            new THREE.Vector3(-4, 1.5, -2)
+        ]);
+        const mat = new THREE.LineBasicMaterial({ color: 0xffd6e7, transparent: true, opacity: 0.85 });
+        const line = new THREE.Line(geo, mat);
+        line.position.set(
+            (Math.random() - 0.5) * 50,
+            14 + Math.random() * 12,
+            (Math.random() - 0.5) * 40
+        );
+        line.userData = {
+            vx: 0.45 + Math.random() * 0.3,
+            vy: -0.18 - Math.random() * 0.1,
+            vz: 0.25,
+            life: 1.0
+        };
+        scene.add(line);
+        shootingStars.push(line);
+    }
+    setInterval(spawnShootingStar, 2600);
+
+    // ==========================================
+    // 4. ЛІТАЮЧІ ФРАЗИ ТА СТІКЕРИ
+    // ==========================================
+    function createTextSprite(message) {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 560;
+        canvas.height = 128;
+
+        ctx.font = 'bold 31px Montserrat, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = '#ff2a85';
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = '#ffd6e7';
+        ctx.fillText(message, 280, 64);
+
+        const texture = new THREE.CanvasTexture(canvas);
+        const material = new THREE.SpriteMaterial({ map: texture, transparent: true });
+        const sprite = new THREE.Sprite(material);
+        sprite.scale.set(6.8, 1.55, 1);
+        return sprite;
+    }
+
+    function createStickerSprite(emoji) {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 160;
+        canvas.height = 160;
+
+        ctx.font = '94px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = '#ff66b2';
+        ctx.shadowBlur = 20;
+        ctx.fillText(emoji, 80, 86);
+
+        const texture = new THREE.CanvasTexture(canvas);
+        const material = new THREE.SpriteMaterial({ map: texture, transparent: true });
+        const sprite = new THREE.Sprite(material);
+        const s = 1.6 + Math.random() * 0.65;
+        sprite.scale.set(s, s, 1);
+        return sprite;
+    }
+
+    const orbitGroup = new THREE.Group();
+    scene.add(orbitGroup);
+
+    const stickerGroup = new THREE.Group();
+    scene.add(stickerGroup);
+    const animatedStickers = [];
+
+    CONFIG.floatingPhrases.forEach((phrase, index) => {
+        const sprite = createTextSprite(phrase);
+        const angle = (index / CONFIG.floatingPhrases.length) * Math.PI * 2;
+        const radius = 15 + (index % 2) * 3.8;
+        sprite.position.set(
+            Math.cos(angle) * radius,
+            0.7 + (index % 3) * 0.6,
+            Math.sin(angle) * radius
+        );
+        orbitGroup.add(sprite);
+    });
+
+    CONFIG.stickers.forEach((emoji, index) => {
+        const sprite = createStickerSprite(emoji);
+        const angle = (index / CONFIG.stickers.length) * Math.PI * 2;
+        const radius = 6.5 + (index % 4) * 4.2;
+        const baseY = -1.2 + (index % 5) * 1.5;
+
+        sprite.position.set(
+            Math.cos(angle) * radius,
+            baseY,
+            Math.sin(angle) * radius
+        );
+
+        sprite.userData = {
+            baseY: baseY,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.5 + Math.random() * 1.5
+        };
+
+        stickerGroup.add(sprite);
+        animatedStickers.push(sprite);
+    });
+
+    // ==========================================
+    // 5. ФОТОГРАФІЇ ТА СПЕЦІАЛЬНА КАРТКА ДЛЯ ВІДЕО
+    // ==========================================
+    const clickableMemories = [];
+
+    function createVideoCoverTexture() {
+        const canvas = document.createElement('canvas');
+        const size = 512;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        const radius = 68;
+        ctx.beginPath();
+        ctx.moveTo(radius, 0);
+        ctx.lineTo(size - radius, 0);
+        ctx.quadraticCurveTo(size, 0, size, radius);
+        ctx.lineTo(size, size - radius);
+        ctx.quadraticCurveTo(size, size, size - radius, size);
+        ctx.lineTo(radius, size);
+        ctx.quadraticCurveTo(0, size, 0, size - radius);
+        ctx.lineTo(0, radius);
+        ctx.quadraticCurveTo(0, 0, radius, 0);
+        ctx.closePath();
+        ctx.clip();
+
+        const grad = ctx.createRadialGradient(256, 256, 30, 256, 256, 320);
+        grad.addColorStop(0, '#4a1533');
+        grad.addColorStop(1, '#180614');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.lineWidth = 18;
+        ctx.strokeStyle = '#ffcc4d';
+        ctx.stroke();
+
+        ctx.font = '95px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🎂', 256, 155);
+
+        ctx.fillStyle = 'rgba(255, 204, 77, 0.22)';
+        ctx.beginPath();
+        ctx.arc(256, 285, 58, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#ffd27d';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(240, 260);
+        ctx.lineTo(284, 285);
+        ctx.lineTo(240, 310);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#ffd27d';
+        ctx.font = 'bold 30px Montserrat, sans-serif';
+        ctx.fillText('НАШ 1 РІК ✨', 256, 405);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+    }
+
+    function createMemoryTexture(memory, callback) {
+        if (memory.type === 'video') {
+            callback(createVideoCoverTexture());
+            return;
+        }
+
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const size = 512;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            const radius = 68;
+            ctx.beginPath();
+            ctx.moveTo(radius, 0);
+            ctx.lineTo(size - radius, 0);
+            ctx.quadraticCurveTo(size, 0, size, radius);
+            ctx.lineTo(size, size - radius);
+            ctx.quadraticCurveTo(size, size, size - radius, size);
+            ctx.lineTo(radius, size);
+            ctx.quadraticCurveTo(0, size, 0, size - radius);
+            ctx.lineTo(0, radius);
+            ctx.quadraticCurveTo(0, 0, radius, 0);
+            ctx.closePath();
+            ctx.clip();
+
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+            ctx.lineWidth = 18;
+            ctx.strokeStyle = '#ff66a3';
+            ctx.stroke();
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            callback(tex);
+        };
+        img.onerror = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#2d0c22';
+            ctx.fillRect(0, 0, 256, 256);
+            ctx.strokeStyle = '#ff2a85';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(5, 5, 246, 246);
+            ctx.fillStyle = '#ff85b3';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('НАШЕ ФОТО ❤️', 128, 135);
+            callback(new THREE.CanvasTexture(canvas));
+        };
+        img.src = memory.src;
+    }
+
+    CONFIG.memories.forEach((memory, index) => {
+        createMemoryTexture(memory, (texture) => {
+            const material = new THREE.SpriteMaterial({ map: texture });
+            const sprite = new THREE.Sprite(material);
+            const angle = (index / CONFIG.memories.length) * Math.PI * 2 + 0.3;
+            const radius = 11.2;
+
+            const pos = new THREE.Vector3(
+                Math.cos(angle) * radius,
+                2.0,
+                Math.sin(angle) * radius
+            );
+
+            sprite.position.copy(pos);
+            const scaleSize = memory.type === 'video' ? 3.7 : 3.2;
+            sprite.scale.set(scaleSize, scaleSize, 1);
+            sprite.userData = memory;
+
+            const lineGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0.5, 0),
+                pos
+            ]);
+            const lineMat = new THREE.LineBasicMaterial({
+                color: memory.type === 'video' ? 0xffcc4d : 0xff66a3,
+                transparent: true,
+                opacity: 0.25
+            });
+            orbitGroup.add(new THREE.Line(lineGeo, lineMat));
+
+            orbitGroup.add(sprite);
+            clickableMemories.push(sprite);
+        });
+    });
+
+    // ==========================================
+    // 6. КЛІКИ, САЛЮТ ІЗ СЕРДЕЧОК ТА МОДАЛКА
+    // ==========================================
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downX = 0, downY = 0;
+    const clickBursts = [];
+
+    function spawnClickBurst(clientX, clientY) {
+        const vec = new THREE.Vector3(
+            (clientX / window.innerWidth) * 2 - 1,
+            -(clientY / window.innerHeight) * 2 + 1,
+            0.5
+        );
+        vec.unproject(camera);
+        const dir = vec.sub(camera.position).normalize();
+        const pos = camera.position.clone().add(dir.multiplyScalar(15));
+
+        for (let i = 0; i < 6; i++) {
+            const sp = createStickerSprite(i % 2 === 0 ? '💖' : '✨');
+            sp.position.copy(pos);
+            sp.scale.set(0.9, 0.9, 1);
+            sp.userData = {
+                vx: (Math.random() - 0.5) * 0.18,
+                vy: 0.08 + Math.random() * 0.14,
+                vz: (Math.random() - 0.5) * 0.18,
+                life: 1.0
+            };
+            scene.add(sp);
+            clickBursts.push(sp);
+        }
+    }
+
+    window.addEventListener('pointerdown', (e) => {
+        downX = e.clientX;
+        downY = e.clientY;
+    });
+
+    window.addEventListener('pointerup', (e) => {
+        const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+        if (dist > 8) return;
+
+        if (document.getElementById('photo-modal').classList.contains('active')) return;
+        if (!document.getElementById('intro-screen').classList.contains('hidden')) return;
+
+        spawnClickBurst(e.clientX, e.clientY);
+
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+        raycaster.setFromCamera(pointer, camera);
+        const intersects = raycaster.intersectObjects(clickableMemories);
+
+        if (intersects.length > 0) {
+            openModal(intersects[0].object.userData);
+        }
+    });
+
+    const modal = document.getElementById('photo-modal');
+    const modalCard = document.getElementById('modal-card');
+    const modalImg = document.getElementById('modal-img');
+    const modalVideo = document.getElementById('modal-video');
+
+    function openModal(data) {
+        document.getElementById('modal-title').textContent = data.title;
+        document.getElementById('modal-desc').textContent = data.description;
+
+        if (data.type === 'video') {
+            modalCard.classList.add('is-video');
+            modalImg.style.display = 'none';
+            modalVideo.style.display = 'block';
+            modalVideo.src = data.src;
+            modalVideo.load();
+            modalVideo.play().catch(() => {});
+        } else {
+            modalCard.classList.remove('is-video');
+            modalVideo.pause();
+            modalVideo.style.display = 'none';
+            modalImg.style.display = 'block';
+            modalImg.src = data.src;
+        }
+
+        modal.classList.add('active');
+        controls.autoRotate = false;
+    }
+
+    document.getElementById('close-modal').addEventListener('click', () => {
+        modal.classList.remove('active');
+        modalVideo.pause();
+        controls.autoRotate = true;
+    });
+
+    document.getElementById('random-btn').addEventListener('click', () => {
+        const rnd = CONFIG.memories[Math.floor(Math.random() * CONFIG.memories.length)];
+        openModal(rnd);
+    });
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ==========================================
+    // АНІМАЦІЯ
+    // ==========================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+        requestAnimationFrame(animate);
+        const elapsedTime = clock.getElapsedTime();
+
+        galaxy.rotation.y = elapsedTime * 0.07;
+        orbitGroup.rotation.y = elapsedTime * 0.11;
+        stickerGroup.rotation.y = -elapsedTime * 0.14;
+
+        const targetShape = shapes[currentShapeIndex];
+        const posAttr = morphGeo.attributes.position;
+        for (let i = 0; i < morphCount * 3; i++) {
+            posAttr.array[i] += (targetShape.data[i] - posAttr.array[i]) * 0.06;
+        }
+        posAttr.needsUpdate = true;
+        morphMat.color.lerp(targetShape.color, 0.05);
+
+        morphFigure.rotation.y = Math.sin(elapsedTime * 0.7) * 0.35;
+        const pulse = 1 + Math.sin(elapsedTime * 3.2) * 0.04;
+        morphFigure.scale.set(pulse, pulse, pulse);
+
+        for (let i = 0; i < animatedStickers.length; i++) {
+            const st = animatedStickers[i];
+            st.position.y = st.userData.baseY + Math.sin(elapsedTime * st.userData.speed + st.userData.phase) * 0.45;
+        }
+
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+            const s = shootingStars[i];
+            s.position.x += s.userData.vx;
+            s.position.y += s.userData.vy;
+            s.position.z += s.userData.vz;
+            s.userData.life -= 0.015;
+            s.material.opacity = s.userData.life;
+            if (s.userData.life <= 0) {
+                scene.remove(s);
+                shootingStars.splice(i, 1);
+            }
+        }
+
+        for (let i = clickBursts.length - 1; i >= 0; i--) {
+            const b = clickBursts[i];
+            b.position.x += b.userData.vx;
+            b.position.y += b.userData.vy;
+            b.position.z += b.userData.vz;
+            b.userData.life -= 0.025;
+            b.material.opacity = b.userData.life;
+            if (b.userData.life <= 0) {
+                scene.remove(b);
+                clickBursts.splice(i, 1);
+            }
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+    }
+
+    animate();
+</script>
+</body>
+</html>
